@@ -1,0 +1,26 @@
+{
+  "findings": [
+    {
+      "id": "OPEN_ACCESS",
+      "severity": "critical",
+      "path": "/a/{id}",
+      "line": 5,
+      "message": "This rule lets any client, signed in or not, read and write every document under /a. The condition `1 == 1` always evaluates to true, disabling all access control."
+    },
+    {
+      "id": "OPEN_ACCESS",
+      "severity": "critical",
+      "path": "/b/{id}",
+      "line": 8,
+      "message": "This rule lets any client, signed in or not, read and write every document under /b. The condition `!false` always evaluates to true, disabling all access control."
+    },
+    {
+      "id": "OPEN_ACCESS",
+      "severity": "critical",
+      "path": "/c/{id}",
+      "line": 11,
+      "message": "This rule lets any client, signed in or not, read and write every document under /c. The condition `true || request.auth != null` always evaluates to true, disabling all access control."
+    }
+  ],
+  "summary": { "critical": 3, "high": 0, "medium": 0, "low": 0 }
+}

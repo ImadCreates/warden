@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /a/{id} {
+      allow read, write: if 1 == 1;
+    }
+    match /b/{id} {
+      allow read, write: if !false;
+    }
+    match /c/{id} {
+      allow read, write: if true || request.auth != null;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "id": "OPEN_ACCESS",
+      "severity": "critical",
+      "path": "/users/{userId}",
+      "line": 5,
+      "message": "This rule lets any client, signed in or not, read and write every document under /users. `if true` disables all access control."
+    }
+  ],
+  "summary": { "critical": 1, "high": 0, "medium": 0, "low": 0 }
+}
