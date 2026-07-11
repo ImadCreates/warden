@@ -1,0 +1,332 @@
+// Copyright 2021 Quantap Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth.uid != null;
+    }
+
+    function signedInAndVerified() {
+      return signedIn() &&
+             request.auth.token.email_verified == true;
+    }
+
+    function activeOrgAdmin(orgID) {
+      let member = get(/databases/$(database)/documents/organizations/$(orgID)/members/$(request.auth.token.email));
+      return member.data.active == true && member.data.admin == true;
+    }
+
+    function activeOrgMember(orgID) {
+      let member = get(/databases/$(database)/documents/organizations/$(orgID)/members/$(request.auth.token.email));
+      return member.data.active == true;
+    }
+
+    function invitedOrgMember(orgID) {
+      let member = get(/databases/$(database)/documents/organizations/$(orgID)/members/$(request.auth.token.email));
+      return member.data.active == false && member.data.invited == true;
+    }
+
+    // Allow clients to subscribe to their own token refresh trigger
+    match /uids/{uid} {
+      allow read: if signedIn()
+                  && request.auth.uid == uid;
+    }
+
+    match /organizations/{orgID} {
+      // Allow verified users to create a new organization
+      allow create: if signedInAndVerified()
+        && request.resource.data.ready == false
+        && 'name' in request.resource.data
+        && request.resource.data.adminEmail == request.auth.token.email;
+
+      // Allow invited org members to read the organization details (name, etc)
+      allow get: if signedInAndVerified()
+                 && invitedOrgMember(orgID)
+    }
+
+    match /organizations/{orgID}/members/{email} {
+      // Only allow verified emails with the 'invited' bit set, to change to 'active' (and remove the invited 'bit' in the same operation).
+      allow update: if signedInAndVerified()
+                    && request.auth.token.email == email
+                    && resource.data.invited == true
+                    && resource.data.active == false
+                    && request.resource.data.invited == false
+                    && request.resource.data.active == true
+                    && (!('email' in request.resource.data) || request.resource.data.email == email);
+
+      // Allow invited members to ignore/decline by deleting the invite.
+      allow delete: if signedInAndVerified()
+                    && request.auth.token.email == email
+                    && resource.data.invited == true
+                    && resource.data.active == false;
+    }
+
+    // FIXME: Users can read and write their own user to org mapping. Currently only allows for 1 active org.
+    match /userToOrg/{email} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(request.resource.data.orgID)
+                   && request.auth.token.email == email;
+
+      allow read: if signedInAndVerified()
+                  && request.auth.token.email == email;
+    }
+
+    // Allow everyone to read their own org api keys
+    match /organizations/{orgID}/apiKeys/{uid} {
+      allow read: if signedInAndVerified()
+                  && activeOrgMember(orgID)
+                  && request.auth.uid == uid;
+    }
+
+    // Active non-admin users can read anything in the org.
+    match /organizations/{orgID}/{document=**} {
+      allow read: if signedInAndVerified()
+                  && activeOrgMember(orgID);
+    }
+
+    // Active admin users can read and write **MEMBERS** in the org
+    match /organizations/{orgID}/members/{document=**} {
+      allow create, update: if signedInAndVerified()
+                            && activeOrgAdmin(orgID)
+                            && (!('email' in request.resource.data)
+                                || request.resource.data.email == request.resource.id);
+
+      allow delete: if signedInAndVerified()
+                    && activeOrgAdmin(orgID);
+    }
+
+    // Active users can read highlights from their org via the
+    // highlights collectionGroup index.
+    match /{path=**}/highlights/{document} {
+      allow read, delete: if signedInAndVerified()
+                          && activeOrgMember(resource.data.organizationID);
+
+      allow update: if signedInAndVerified()
+                    && activeOrgMember(resource.data.organizationID)
+                    && !('organizationID' in request.resource.data) || request.resource.data.organizationID == resource.data.organizationID;
+
+      allow create: if signedInAndVerified()
+                    && activeOrgMember(request.resource.data.organizationID);
+    }
+
+    // Active users can read transcript highlights from their org via the
+    // transcriptHighlights collectionGroup index.
+    match /{path=**}/transcriptHighlights/{document} {
+      allow read, delete: if signedInAndVerified()
+                          && activeOrgMember(resource.data.organizationID);
+
+      allow update: if signedInAndVerified()
+                    && activeOrgMember(resource.data.organizationID)
+                    && !('organizationID' in request.resource.data) || request.resource.data.organizationID == resource.data.organizationID;
+
+      allow create: if signedInAndVerified()
+                    && activeOrgMember(request.resource.data.organizationID);
+    }
+
+    // Active users can read tags from their org via the
+    // tags collectionGroup index.
+    match /{path=**}/tags/{document} {
+      allow read: if signedInAndVerified()
+                  && activeOrgMember(resource.data.organizationID);
+    }
+
+    // Verified users can read their own member records via the
+    // members collectionGroup index.
+    match /{path=**}/members/{document} {
+      allow read: if signedInAndVerified()
+                  && request.auth.token.email == resource.data.email;
+    }
+
+    // Active non-admin users can write **ORGANIZATION METADATA** in the org.
+    match /organizations/{orgID} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **TAG GROUPS** in the org.
+    match /organizations/{orgID}/tagGroups/{tagGroupID} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **TEMPLATES** in the org.
+    match /organizations/{orgID}/templates/{document=**} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **TAGS** in the org.
+    match /organizations/{orgID}/tagGroups/{tagGroupID}/tags/{tagID} {
+      allow create: if signedInAndVerified()
+                    && activeOrgMember(request.resource.data.organizationID);
+
+      allow update: if signedInAndVerified()
+                    && activeOrgMember(orgID)
+                    && !('organizationID' in request.resource.data) || request.resource.data.organizationID == resource.data.organizationID;
+
+      allow delete: if signedInAndVerified()
+                       && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **DOCUMENTS** in the org.
+    match /organizations/{orgID}/documents/{document} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **DOCUMENT REVISIONS** in the org.
+    match /organizations/{orgID}/documents/{document}/revisions/{revision} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **DOCUMENT DELTAS** in the org.
+    match /organizations/{orgID}/documents/{document}/deltas/{delta} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **DOCUMENT TRANSCRIPT REVISIONS** in the org.
+    match /organizations/{orgID}/documents/{document}/transcriptRevisions/{revision} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **DOCUMENT TRANSCRIPT DELTAS** in the org.
+    match /organizations/{orgID}/documents/{document}/transcriptDeltas/{delta} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can read and write **DOCUMENT COLLABORATORS** in the org.
+    match /organizations/{orgID}/documents/{document}/collaborators/{collaborator} {
+      allow read, write: if signedInAndVerified()
+                         && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can read and write **DOCUMENT CURSORS** in the org.
+    match /organizations/{orgID}/documents/{document}/cursors/{cursor} {
+      allow read, write: if signedInAndVerified()
+                         && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can read and write **DOCUMENT TRANSCRIPT CURSORS** in the org.
+    match /organizations/{orgID}/documents/{document}/transcriptCursors/{cursor} {
+      allow read, write: if signedInAndVerified()
+                         && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **SUMMARIES** in the org.
+    match /organizations/{orgID}/summaries/{summary} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **SUMMARY REVISIONS** in the org.
+    match /organizations/{orgID}/summaries/{summary}/revisions/{revision} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **SUMMARY DELTAS** in the org.
+    match /organizations/{orgID}/summaries/{summary}/deltas/{delta} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can read and write **SUMMARY COLLABORATORS** in the org.
+    match /organizations/{orgID}/summaries/{summary}/collaborators/{collaborator} {
+      allow read, write: if signedInAndVerified()
+                         && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can read and write **SUMMARY CURSORS** in the org.
+    match /organizations/{orgID}/summaries/{summary}/cursors/{cursor} {
+      allow read, write: if signedInAndVerified()
+                         && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **SUMMARIES** in the org.
+    match /organizations/{orgID}/summaries/{summary} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **SUMMARY REVISIONS** in the org.
+    match /organizations/{orgID}/summaries/{summary}/revisions/{revision} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **SUMMARY DELTAS** in the org.
+    match /organizations/{orgID}/summaries/{summary}/deltas/{delta} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can read and write **SUMMARY COLLABORATORS** in the org.
+    match /organizations/{orgID}/summaries/{summary}/collaborators/{collaborator} {
+      allow read, write: if signedInAndVerified()
+                         && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can read and write **SUMMARY CURSORS** in the org.
+    match /organizations/{orgID}/summaries/{summary}/cursors/{cursor} {
+      allow read, write: if signedInAndVerified()
+                         && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **CALLS** in the org.
+    match /organizations/{orgID}/calls/{document} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **PEOPLE** in the org.
+    match /organizations/{orgID}/people/{document=**} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **TRANSCRIPTIONS** in the org.
+    match /organizations/{orgID}/transcriptions/{document=**} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID)
+                   && !('status' in request.resource.data)
+
+                   && request.resource.data.orgID == orgID;
+    }
+
+    // Active non-admin users can write **TRANSCRIPTION SPEAKERS** in the org.
+    match /organizations/{orgID}/transcriptions/{transcriptionID}/speakers/{document=**} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Active non-admin users can write **BOARDS** in the org.
+    match /organizations/{orgID}/boards/{document=**} {
+      allow write: if signedInAndVerified()
+                   && activeOrgMember(orgID);
+    }
+
+    // Admin privileges to organizations.
+    match /organizations/{orgID} {
+      allow read: if signedInAndVerified()
+                  && request.auth.token.email.matches('.*@quantap.com');
+    }
+  }
+}

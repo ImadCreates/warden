@@ -1,0 +1,82 @@
+{
+  "findings": [
+    {
+      "id": "PUBLIC_WRITE",
+      "severity": "critical",
+      "path": "/notificationsSubscribers/{token}",
+      "line": 44,
+      "message": "This rule lets any client, signed in or not, create, modify, or delete documents under /notificationsSubscribers. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "PUBLIC_WRITE",
+      "severity": "critical",
+      "path": "/notificationsSubscribers/{token}",
+      "line": 45,
+      "message": "This rule lets any client, signed in or not, create, modify, or delete documents under /notificationsSubscribers. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "PUBLIC_WRITE",
+      "severity": "critical",
+      "path": "/notificationsSubscribers/{token}",
+      "line": 46,
+      "message": "This rule lets any client, signed in or not, create, modify, or delete documents under /notificationsSubscribers. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "PUBLIC_READ",
+      "severity": "low",
+      "path": "/notificationsSubscribers/{token}",
+      "line": 47,
+      "message": "This rule lets any client, signed in or not, read every document under /notificationsSubscribers. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "RECURSIVE_WILDCARD_OPEN",
+      "severity": "medium",
+      "path": "/{path=**}/items/{itemId}",
+      "line": 78,
+      "message": "This rule matches every document in the entire database via the recursive wildcard /{path=**}/items/{itemId} and grants blanket read access. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "PUBLIC_READ",
+      "severity": "low",
+      "path": "/potentialPartners/{partnerId}",
+      "line": 85,
+      "message": "This rule lets any client, signed in or not, read every document under /potentialPartners. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "PUBLIC_WRITE",
+      "severity": "critical",
+      "path": "/potentialPartners/{partnerId}",
+      "line": 90,
+      "message": "This rule lets any client, signed in or not, create, modify, or delete documents under /potentialPartners. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "PUBLIC_READ",
+      "severity": "low",
+      "path": "/subscribers/{subscriberId}",
+      "line": 185,
+      "message": "This rule lets any client, signed in or not, read every document under /subscribers. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "PUBLIC_WRITE",
+      "severity": "critical",
+      "path": "/subscribers/{subscriberId}",
+      "line": 190,
+      "message": "This rule lets any client, signed in or not, create, modify, or delete documents under /subscribers. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "RECURSIVE_WILDCARD_OPEN",
+      "severity": "medium",
+      "path": "/{path=**}/members/{memberId}",
+      "line": 218,
+      "message": "This rule matches every document in the entire database via the recursive wildcard /{path=**}/members/{memberId} and grants blanket read access. An `allow` with no condition defaults to open access."
+    },
+    {
+      "id": "RECURSIVE_WILDCARD_OPEN",
+      "severity": "medium",
+      "path": "/{path=**}/members/{memberId}",
+      "line": 221,
+      "message": "This rule matches every document in the entire database via the recursive wildcard /{path=**}/members/{memberId} and grants blanket read access. An `allow` with no condition defaults to open access."
+    }
+  ],
+  "summary": { "critical": 5, "high": 0, "medium": 3, "low": 3 }
+}

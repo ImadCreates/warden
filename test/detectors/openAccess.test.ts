@@ -16,7 +16,7 @@ describe("OPEN_ACCESS", () => {
 
   it("leaves read-only and write-only open allows to PUBLIC_READ/PUBLIC_WRITE", () => {
     const report = scan(
-      "match /a/{id} {\n  allow read: if true;\n}\nmatch /b/{id} {\n  allow write: if true;\n}",
+      "match /a/{id} {\n  allow read: if true;\n  allow update: if request.auth.uid == id;\n}\nmatch /b/{id} {\n  allow write: if true;\n}",
     );
     expect(report.findings.map((f) => f.id).sort()).toEqual(["PUBLIC_READ", "PUBLIC_WRITE"]);
   });
