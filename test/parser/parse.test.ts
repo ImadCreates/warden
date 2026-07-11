@@ -144,6 +144,20 @@ describe("parse: language corners the detectors rely on", () => {
     expect(rules.matches[0].allows).toEqual([{ verbs: ["read"], condition: "true", line: 5 }]);
   });
 
+  it("tolerates a missing semicolon on the last allow before a closing brace", () => {
+    // Seen in real-world rules (e.g. CustomerDB): the Firestore compiler
+    // accepts a final allow statement without a trailing semicolon.
+    const rules = parse("match /orgs/{orgID} {\n  allow get: if request.auth != null\n}");
+    expect(rules.matches[0].allows).toEqual([
+      { verbs: ["get"], condition: "request.auth != null", line: 2 },
+    ]);
+  });
+
+  it("tolerates a missing semicolon on a condition-less allow", () => {
+    const rules = parse("match /a/{id} {\n  allow read\n}");
+    expect(rules.matches[0].allows).toEqual([{ verbs: ["read"], condition: null, line: 2 }]);
+  });
+
   it("parses empty input into an empty tree", () => {
     const rules = parse("");
     expect(rules.matches).toEqual([]);

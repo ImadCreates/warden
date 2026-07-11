@@ -11,6 +11,7 @@ import {
 export const openAccess: Detector = {
   id: "OPEN_ACCESS",
   severity: "critical",
+  description: "Read and write access granted unconditionally.",
   run(rules) {
     const findings: Finding[] = [];
     for (const match of rules.allMatches) {

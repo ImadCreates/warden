@@ -244,12 +244,20 @@ function parseAllow(cursor: Cursor): AllowStmt {
     while (!cursor.atEnd()) {
       const token = cursor.peek()!;
       if (token.type === "punct") {
-        if (token.value === "(" || token.value === "[" || token.value === "{") depth++;
-        else if (token.value === ")" || token.value === "]" || token.value === "}") {
+        if (token.value === "(" || token.value === "[") depth++;
+        else if (token.value === ")" || token.value === "]") {
           depth--;
           if (depth < 0) {
             throw new ParseError("Expected ; to end allow statement", token.line);
           }
+        } else if (token.value === "{") {
+          depth++;
+        } else if (token.value === "}") {
+          // At depth 0 this is the enclosing block closing: the Firestore
+          // compiler tolerates a final allow without a trailing semicolon,
+          // so real-world rules files do too. Leave the brace unconsumed.
+          if (depth === 0) break;
+          depth--;
         } else if (token.value === ";" && depth === 0) {
           break;
         }
@@ -262,7 +270,12 @@ function parseAllow(cursor: Cursor): AllowStmt {
     condition = collapseWhitespace(cursor.source.slice(first.start, last.end));
   }
 
-  cursor.expect("punct", ";");
+  // Statement terminator: `;`, or the enclosing block's `}` (tolerated).
+  if (cursor.is("punct", ";")) {
+    cursor.next();
+  } else if (!cursor.is("punct", "}")) {
+    throw new ParseError("Expected ; to end allow statement", cursor.peek()?.line ?? allowToken.line);
+  }
   return { verbs, condition, line: allowToken.line };
 }
 

@@ -4,6 +4,7 @@ import { classifyOpenCondition, isRecursiveWildcard, opennessDetail } from "./sh
 export const recursiveWildcardOpen: Detector = {
   id: "RECURSIVE_WILDCARD_OPEN",
   severity: "critical",
+  description: "Recursive wildcard match grants blanket access to the whole database.",
   run(rules) {
     const findings: Finding[] = [];
     for (const match of rules.allMatches) {

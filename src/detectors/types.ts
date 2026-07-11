@@ -24,5 +24,7 @@ export interface Report {
 export interface Detector {
   id: string;
   severity: Severity;
+  /** One-line rule description, surfaced in SARIF output. */
+  description?: string;
   run(rules: ParsedRules): Finding[];
 }

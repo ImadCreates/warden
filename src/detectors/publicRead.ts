@@ -11,6 +11,7 @@ import {
 export const publicRead: Detector = {
   id: "PUBLIC_READ",
   severity: "high",
+  description: "Read access granted to any client unconditionally.",
   run(rules) {
     const findings: Finding[] = [];
     for (const match of rules.allMatches) {

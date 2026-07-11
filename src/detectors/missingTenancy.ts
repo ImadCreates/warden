@@ -15,6 +15,7 @@ const SCOPING_REFERENCES = /request\.auth\.uid|resource\.data|request\.auth\.tok
 export const missingTenancy: Detector = {
   id: "MISSING_TENANCY",
   severity: "high",
+  description: "Access not scoped to a user or tenant.",
   run(rules) {
     const findings: Finding[] = [];
     for (const match of rules.allMatches) {

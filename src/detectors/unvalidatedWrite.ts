@@ -14,6 +14,7 @@ const CONSTRAINS_INCOMING_DATA = /request\.resource\.data/;
 export const unvalidatedWrite: Detector = {
   id: "UNVALIDATED_WRITE",
   severity: "medium",
+  description: "Write permitted without validating the incoming data.",
   run(rules) {
     const findings: Finding[] = [];
     for (const match of rules.allMatches) {

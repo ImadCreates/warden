@@ -4,6 +4,7 @@ import { AUTH_ONLY_CONDITIONS, classifyOpenCondition, collectionPrefix, lastSegm
 export const authOnlyNotAuthz: Detector = {
   id: "AUTH_ONLY_NOT_AUTHZ",
   severity: "high",
+  description: "Authentication check used where authorization is required.",
   run(rules) {
     const findings: Finding[] = [];
     for (const match of rules.allMatches) {

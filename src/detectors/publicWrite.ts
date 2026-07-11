@@ -11,6 +11,7 @@ import {
 export const publicWrite: Detector = {
   id: "PUBLIC_WRITE",
   severity: "critical",
+  description: "Write access granted to any client unconditionally.",
   run(rules) {
     const findings: Finding[] = [];
     for (const match of rules.allMatches) {
