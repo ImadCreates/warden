@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "id": "MISSING_TENANCY",
+      "severity": "high",
+      "path": "/tickets/{ticketId}",
+      "line": 5,
+      "message": "Access to /tickets is not scoped to a user or tenant: the condition never references the path id variable (ticketId), an owner check (request.auth.uid), or a tenant field, so one customer can read another customer's documents."
+    }
+  ],
+  "summary": { "critical": 0, "high": 1, "medium": 0, "low": 0 }
+}

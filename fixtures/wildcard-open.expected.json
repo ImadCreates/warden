@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "id": "RECURSIVE_WILDCARD_OPEN",
+      "severity": "critical",
+      "path": "/{document=**}",
+      "line": 5,
+      "message": "This rule matches every document in the entire database via the recursive wildcard /{document=**} and grants blanket access. `if true` disables all access control."
+    }
+  ],
+  "summary": { "critical": 1, "high": 0, "medium": 0, "low": 0 }
+}

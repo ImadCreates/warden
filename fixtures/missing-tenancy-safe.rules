@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tickets/{ticketId} {
+      allow read: if request.auth != null && resource.data.orgId == request.auth.token.orgId;
+      allow create: if request.auth != null && request.resource.data.orgId == request.auth.token.orgId;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "id": "PUBLIC_READ",
+      "severity": "high",
+      "path": "/articles/{articleId}",
+      "line": 5,
+      "message": "This rule lets any client, signed in or not, read every document under /articles. An `allow` with no condition defaults to open access."
+    }
+  ],
+  "summary": { "critical": 0, "high": 1, "medium": 0, "low": 0 }
+}

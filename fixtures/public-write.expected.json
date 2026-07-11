@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "id": "PUBLIC_WRITE",
+      "severity": "critical",
+      "path": "/posts/{postId}",
+      "line": 6,
+      "message": "This rule lets any client, signed in or not, create, modify, or delete documents under /posts. `if true` disables all access control."
+    }
+  ],
+  "summary": { "critical": 1, "high": 0, "medium": 0, "low": 0 }
+}

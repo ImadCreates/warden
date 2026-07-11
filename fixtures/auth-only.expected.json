@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "id": "AUTH_ONLY_NOT_AUTHZ",
+      "severity": "high",
+      "path": "/users/{userId}",
+      "line": 5,
+      "message": "Any signed-in user can access documents under /users regardless of ownership. `request.auth != null` checks authentication (who is logged in), not authorization (what they may access)."
+    }
+  ],
+  "summary": { "critical": 0, "high": 1, "medium": 0, "low": 0 }
+}
