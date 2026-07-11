@@ -1,0 +1,30 @@
+name: "Warden"
+description: "Scan Firebase Firestore security rules for insecure patterns"
+branding:
+  icon: "shield"
+  color: "orange"
+inputs:
+  rules:
+    description: "Path to the firestore.rules file to scan"
+    required: false
+    default: "firestore.rules"
+  format:
+    description: "Output format: pretty, json, or sarif"
+    required: false
+    default: "pretty"
+  min-severity:
+    description: "Fail the job only at or above this severity (critical, high, medium, low)"
+    required: false
+    default: "high"
+runs:
+  using: "composite"
+  steps:
+    - name: Scan rules with Warden
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        npm ci
+        npm run build
+        node dist/cli.js scan "${{ github.workspace }}/${{ inputs.rules }}" \
+          --format "${{ inputs.format }}" \
+          --min-severity "${{ inputs.min-severity }}"

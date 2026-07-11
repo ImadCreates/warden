@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { Command, Option } from "commander";
-import { scan } from "./index.js";
+import { generateTest, scan } from "./index.js";
 import { renderJson } from "./report/json.js";
 import { renderPretty } from "./report/pretty.js";
 import { renderSarif } from "./report/sarif.js";
@@ -27,7 +28,11 @@ program
       .choices(["critical", "high", "medium", "low"])
       .default("high"),
   )
-  .action((path: string, options: { format: string; minSeverity: Severity }) => {
+  .option(
+    "--write-tests [dir]",
+    "write a @firebase/rules-unit-testing spec per finding (default dir: warden-tests)",
+  )
+  .action((path: string, options: { format: string; minSeverity: Severity; writeTests?: string | boolean }) => {
     let text: string;
     try {
       text = readFileSync(path, "utf8");
@@ -39,11 +44,21 @@ program
 
     let report: Report;
     try {
-      report = scan(text);
+      report = scan(text, { suggestions: true });
     } catch (error) {
       console.error(`warden: failed to parse ${path}: ${error instanceof Error ? error.message : error}`);
       process.exitCode = 2;
       return;
+    }
+
+    if (options.writeTests) {
+      const dir = typeof options.writeTests === "string" ? options.writeTests : "warden-tests";
+      mkdirSync(dir, { recursive: true });
+      for (const finding of report.findings) {
+        const name = `${finding.id.toLowerCase().replace(/_/g, "-")}-line${finding.line}.test.js`;
+        writeFileSync(join(dir, name), generateTest(finding));
+      }
+      console.error(`warden: wrote ${report.findings.length} test spec(s) to ${dir}/`);
     }
 
     const output =

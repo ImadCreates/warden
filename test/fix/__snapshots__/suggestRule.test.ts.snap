@@ -1,0 +1,49 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`suggestRule (snapshot) > suggests a tenant rule for MISSING_TENANCY 1`] = `
+[
+  "// Warden suggestion, review before shipping
+allow read, write: if request.auth != null && resource.data.orgId == request.auth.token.orgId;",
+]
+`;
+
+exports[`suggestRule (snapshot) > suggests a tenant rule for PUBLIC_WRITE on a non-user path 1`] = `
+[
+  "// Warden suggestion, review before shipping
+allow write: if request.auth != null && resource.data.orgId == request.auth.token.orgId;",
+]
+`;
+
+exports[`suggestRule (snapshot) > suggests a validation scaffold for UNVALIDATED_WRITE 1`] = `
+[
+  "// Warden suggestion, review before shipping
+allow update: if request.auth != null
+  && resource.data.orgId == request.auth.token.orgId
+  && request.resource.data.orgId == resource.data.orgId
+  && request.resource.data.keys().hasOnly([/* TODO: list your document fields */]);",
+]
+`;
+
+exports[`suggestRule (snapshot) > suggests an owner rule for AUTH_ONLY_NOT_AUTHZ 1`] = `
+[
+  "// Warden suggestion, review before shipping
+allow read, write: if request.auth != null && request.auth.uid == userId;",
+]
+`;
+
+exports[`suggestRule (snapshot) > suggests an owner rule for OPEN_ACCESS on a user-keyed path 1`] = `
+[
+  "// Warden suggestion, review before shipping
+allow read, write: if request.auth != null && request.auth.uid == userId;",
+]
+`;
+
+exports[`suggestRule (snapshot) > suggests locking the catch-all for RECURSIVE_WILDCARD_OPEN 1`] = `
+[
+  "// Warden suggestion, review before shipping
+// Lock the catch-all, then grant access per collection explicitly.
+match /{document=**} {
+  allow read, write: if false;
+}",
+]
+`;
