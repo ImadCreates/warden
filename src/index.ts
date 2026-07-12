@@ -22,7 +22,12 @@ export function scan(rulesText: string, options: ScanOptions = {}): Report {
     const matchByPath = new Map(rules.allMatches.map((match) => [match.fullPath, match]));
     for (const finding of findings) {
       const match = matchByPath.get(finding.path);
-      if (match) finding.suggestion = suggestRule(finding, match);
+      if (!match) continue;
+      finding.suggestion = suggestRule(finding, match);
+      // The finding anchors to the offending allow's line; carry that
+      // allow's verbs so the test generator can assert the right ops.
+      const allow = match.allows.find((candidate) => candidate.line === finding.line);
+      if (allow) finding.verbs = allow.verbs;
     }
   }
 

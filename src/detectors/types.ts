@@ -1,4 +1,4 @@
-import type { ParsedRules } from "../parser/types.js";
+import type { AllowVerb, ParsedRules } from "../parser/types.js";
 
 export type Severity = "critical" | "high" | "medium" | "low";
 
@@ -14,6 +14,13 @@ export interface Finding {
   message: string;
   /** Hardened rule text. */
   suggestion?: string;
+  /**
+   * Verbs of the offending allow statement. Attached only when scan is
+   * asked to enrich findings for fix output (see ScanOptions.suggestions);
+   * the default report shape omits it so machine consumers and fixtures
+   * stay stable.
+   */
+  verbs?: AllowVerb[];
 }
 
 export interface Report {
