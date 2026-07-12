@@ -1,7 +1,9 @@
 # Firewarden
 
 [![npm version](https://img.shields.io/npm/v/firewarden.svg)](https://www.npmjs.com/package/firewarden)
-[![CI](https://github.com/ImadCreates/warden/actions/workflows/ci.yml/badge.svg)](https://github.com/ImadCreates/warden/actions/workflows/ci.yml)
+[![CI](https://github.com/ImadCreates/firewarden/actions/workflows/ci.yml/badge.svg)](https://github.com/ImadCreates/firewarden/actions/workflows/ci.yml)
+
+![Firewarden scanning a real firestore.rules file](https://raw.githubusercontent.com/ImadCreates/firewarden/master/assets/firewardendemo.gif)
 
 Catch the open database rules that leak data in Firebase apps. Firewarden finds the insecure rule, writes the hardened version, and generates the emulator test that proves the fix.
 
@@ -63,10 +65,7 @@ firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'
 
 ```yaml
 # .github/workflows/firewarden.yml
-- uses: ImadCreates/warden@master
-  with:
-    rules: firestore.rules
-    min-severity: high
+- run: npx firewarden scan firestore.rules --min-severity high
 ```
 
 Or with SARIF upload so findings annotate PRs inline:

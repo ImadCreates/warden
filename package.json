@@ -1,6 +1,6 @@
 {
   "name": "firewarden",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Scan Firebase Firestore security rules for insecure patterns, then generate the hardened rule and the test that proves the fix.",
   "license": "MIT",
   "author": "Imaduddin Ahmed",
@@ -20,11 +20,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ImadCreates/warden.git"
+    "url": "git+https://github.com/ImadCreates/firewarden.git"
   },
-  "homepage": "https://github.com/ImadCreates/warden#readme",
+  "homepage": "https://github.com/ImadCreates/firewarden#readme",
   "bugs": {
-    "url": "https://github.com/ImadCreates/warden/issues"
+    "url": "https://github.com/ImadCreates/firewarden/issues"
   },
   "keywords": [
     "firestore",
