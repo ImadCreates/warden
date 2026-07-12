@@ -1,7 +1,7 @@
 import type { Finding } from "../detectors/types.js";
 import type { MatchBlock } from "../parser/types.js";
 
-const COMMENT = "// Warden suggestion, review before shipping";
+const COMMENT = "// Firewarden suggestion, review before shipping";
 const USER_KEY_HINT = /user|uid|owner|author|member|account|email|profile/i;
 
 function lastVariable(match: MatchBlock): string | null {

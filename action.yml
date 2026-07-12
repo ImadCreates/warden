@@ -1,4 +1,4 @@
-name: "Warden"
+name: "Firewarden"
 description: "Scan Firebase Firestore security rules for insecure patterns"
 branding:
   icon: "shield"
@@ -19,7 +19,7 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Scan rules with Warden
+    - name: Scan rules with Firewarden
       shell: bash
       run: |
         cd "${{ github.action_path }}"

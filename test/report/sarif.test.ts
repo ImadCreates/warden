@@ -12,9 +12,9 @@ describe("sarif reporter", () => {
     expect(sarif.$schema).toContain("sarif-2.1.0");
   });
 
-  it("declares the warden driver with all registered rules", () => {
+  it("declares the firewarden driver with all registered rules", () => {
     const driver = sarif.runs[0].tool.driver;
-    expect(driver.name).toBe("warden");
+    expect(driver.name).toBe("firewarden");
     const ruleIds = driver.rules.map((rule: { id: string }) => rule.id);
     expect(ruleIds).toContain("OPEN_ACCESS");
     expect(ruleIds).toContain("RECURSIVE_WILDCARD_OPEN");

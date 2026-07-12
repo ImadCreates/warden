@@ -1,24 +1,44 @@
 {
-  "name": "warden",
+  "name": "firewarden",
   "version": "0.1.0",
-  "description": "Scans Firebase Firestore security rules for insecure patterns and generates hardened rules plus tests.",
+  "description": "Scan Firebase Firestore security rules for insecure patterns, then generate the hardened rule and the test that proves the fix.",
   "license": "MIT",
+  "author": "Imaduddin Ahmed",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=18"
   },
   "bin": {
-    "warden": "dist/cli.js"
+    "firewarden": "dist/cli.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ImadCreates/warden.git"
+  },
+  "homepage": "https://github.com/ImadCreates/warden#readme",
+  "bugs": {
+    "url": "https://github.com/ImadCreates/warden/issues"
+  },
+  "keywords": [
+    "firestore",
+    "firebase",
+    "security-rules",
+    "security",
+    "rls",
+    "linter"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && npm test"
   },
   "dependencies": {
     "commander": "^15.0.0",

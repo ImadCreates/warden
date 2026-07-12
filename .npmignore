@@ -1,0 +1,23 @@
+# The published package ships only the compiled output plus README + LICENSE.
+# package.json "files" is the authoritative whitelist; this is a second guard
+# so source, fixtures, tests, and dev config can never leak into the tarball.
+src/
+fixtures/
+test/
+.github/
+node_modules/
+
+# Config and dev-only files
+tsconfig.json
+vitest.config.ts
+.npmignore
+.gitignore
+action.yml
+AGENT_BUILD_SPEC.md
+CLAUDE.md
+.claude/
+
+# Editor / OS noise
+*.log
+*.tsbuildinfo
+.DS_Store

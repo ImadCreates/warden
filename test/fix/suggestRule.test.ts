@@ -39,7 +39,7 @@ describe("suggestRule (snapshot)", () => {
   it("always leads with the review-before-shipping comment", () => {
     for (const name of ["open-readwrite.rules", "missing-tenancy.rules", "wildcard-open.rules"]) {
       for (const suggestion of suggestionsFor(name)) {
-        expect(suggestion).toContain("// Warden suggestion, review before shipping");
+        expect(suggestion).toContain("// Firewarden suggestion, review before shipping");
       }
     }
   });

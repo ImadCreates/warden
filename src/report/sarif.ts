@@ -17,7 +17,7 @@ export function renderSarif(report: Report, filePath: string): string {
       {
         tool: {
           driver: {
-            name: "warden",
+            name: "firewarden",
             informationUri: "https://github.com/ImadCreates/warden",
             version: "0.1.0",
             rules: detectors.map((detector) => ({

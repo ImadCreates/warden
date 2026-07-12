@@ -12,7 +12,7 @@ import type { Report, Severity } from "./detectors/types.js";
 const program = new Command();
 
 program
-  .name("warden")
+  .name("firewarden")
   .description("Scan Firebase Firestore security rules for insecure patterns.")
   .version("0.1.0");
 
@@ -30,14 +30,14 @@ program
   )
   .option(
     "--write-tests [dir]",
-    "write a @firebase/rules-unit-testing spec per finding (default dir: warden-tests)",
+    "write a @firebase/rules-unit-testing spec per finding (default dir: firewarden-tests)",
   )
   .action((path: string, options: { format: string; minSeverity: Severity; writeTests?: string | boolean }) => {
     let text: string;
     try {
       text = readFileSync(path, "utf8");
     } catch (error) {
-      console.error(`warden: cannot read ${path}: ${error instanceof Error ? error.message : error}`);
+      console.error(`firewarden: cannot read ${path}: ${error instanceof Error ? error.message : error}`);
       process.exitCode = 2;
       return;
     }
@@ -46,19 +46,19 @@ program
     try {
       report = scan(text, { suggestions: true });
     } catch (error) {
-      console.error(`warden: failed to parse ${path}: ${error instanceof Error ? error.message : error}`);
+      console.error(`firewarden: failed to parse ${path}: ${error instanceof Error ? error.message : error}`);
       process.exitCode = 2;
       return;
     }
 
     if (options.writeTests) {
-      const dir = typeof options.writeTests === "string" ? options.writeTests : "warden-tests";
+      const dir = typeof options.writeTests === "string" ? options.writeTests : "firewarden-tests";
       mkdirSync(dir, { recursive: true });
       for (const finding of report.findings) {
         const name = `${finding.id.toLowerCase().replace(/_/g, "-")}-line${finding.line}.test.js`;
         writeFileSync(join(dir, name), generateTest(finding));
       }
-      console.error(`warden: wrote ${report.findings.length} test spec(s) to ${dir}/`);
+      console.error(`firewarden: wrote ${report.findings.length} test spec(s) to ${dir}/`);
     }
 
     const output =
