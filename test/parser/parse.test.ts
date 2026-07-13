@@ -158,6 +158,15 @@ describe("parse: language corners the detectors rely on", () => {
     expect(rules.matches[0].allows).toEqual([{ verbs: ["read"], condition: null, line: 2 }]);
   });
 
+  it("tolerates a missing semicolon after rules_version (seen in real-world files)", () => {
+    // asurity/finance-control-app ships `rules_version='2'` with no semicolon.
+    const rules = parse(
+      "rules_version='2'\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /a/{id} {\n      allow read, write: if true;\n    }\n  }\n}",
+    );
+    expect(rules.rulesVersion).toBe("2");
+    expect(rules.allMatches.map((m) => m.fullPath)).toEqual(["", "/a/{id}"]);
+  });
+
   it("parses empty input into an empty tree", () => {
     const rules = parse("");
     expect(rules.matches).toEqual([]);

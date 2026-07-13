@@ -24,7 +24,7 @@ export const recursiveWildcardOpen: Detector = {
     for (const match of rules.allMatches) {
       if (!isRecursiveWildcard(match)) continue;
       for (const allow of match.allows) {
-        const openness = classifyOpenCondition(allow.condition);
+        const openness = classifyOpenCondition(allow.condition, rules);
         if (openness === null) continue;
 
         const write = hasWriteVerb(allow.verbs);

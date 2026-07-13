@@ -25,7 +25,7 @@ export const unvalidatedWrite: Detector = {
         if (!allow.verbs.includes("update") && !allow.verbs.includes("write")) continue;
         const condition = allow.condition;
         if (condition === null) continue;
-        if (classifyOpenCondition(condition) !== null) continue; // open allows are already owned
+        if (classifyOpenCondition(condition, rules) !== null) continue; // open allows are already owned
         if (isProvablyFalse(condition)) continue;
 
         const resolved = resolveCondition(condition, rules);

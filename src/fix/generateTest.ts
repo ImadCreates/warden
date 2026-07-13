@@ -111,8 +111,8 @@ function header(finding: Finding): string {
 function opAssertions(finding: Finding, db: string, docPath: string, assertion: string): string[] {
   const { read, write } = grants(finding);
   const lines: string[] = [];
-  if (read) lines.push(`    await ${assertion}(getDoc(doc(${db}, "${docPath}")));`);
-  if (write) lines.push(`    await ${assertion}(setDoc(doc(${db}, "${docPath}"), { probe: true }));`);
+  if (read) lines.push(`    await ${assertion}(getDoc(doc(${db}, ${JSON.stringify(docPath)})));`);
+  if (write) lines.push(`    await ${assertion}(setDoc(doc(${db}, ${JSON.stringify(docPath)}), { probe: true }));`);
   return lines;
 }
 
@@ -142,7 +142,7 @@ function tenantSpec(finding: Finding, docPath: string): string {
     `describe("${finding.id} at ${finding.path}", () => {`,
     "  beforeAll(async () => {",
     "    await testEnv.withSecurityRulesDisabled(async (context) => {",
-    `      await setDoc(doc(context.firestore(), "${docPath}"), { orgId: "org-a" });`,
+    `      await setDoc(doc(context.firestore(), ${JSON.stringify(docPath)}), { orgId: "org-a" });`,
     "    });",
     "  });",
     "",
@@ -180,32 +180,32 @@ function unvalidatedWriteSpec(finding: Finding, docPath: string): string {
     "  // Reseed before each test so a write in one test can't affect another.",
     "  beforeEach(async () => {",
     "    await testEnv.withSecurityRulesDisabled(async (context) => {",
-    `      await setDoc(doc(context.firestore(), "${docPath}"), { orgId: "org-a" });`,
+    `      await setDoc(doc(context.firestore(), ${JSON.stringify(docPath)}), { orgId: "org-a" });`,
     "    });",
     "  });",
     "",
     '  it("denies an unauthenticated writer", async () => {',
     "    const db = testEnv.unauthenticatedContext().firestore();",
-    `    await assertFails(setDoc(doc(db, "${docPath}"), { orgId: "org-a" }));`,
+    `    await assertFails(setDoc(doc(db, ${JSON.stringify(docPath)}), { orgId: "org-a" }));`,
     "  });",
     "",
     '  it("denies a writer from another tenant", async () => {',
     '    const db = testEnv.authenticatedContext("mallory-uid", { orgId: "org-b" }).firestore();',
-    `    await assertFails(setDoc(doc(db, "${docPath}"), { orgId: "org-b" }));`,
+    `    await assertFails(setDoc(doc(db, ${JSON.stringify(docPath)}), { orgId: "org-b" }));`,
     "  });",
     "",
     '  it("denies the owning tenant a tenant-reassigning / unlisted-field write", async () => {',
     "    // The vulnerable rule permits this (scopes only on the existing doc);",
     "    // the hardened rule must deny it. Fail-red before the fix, green after.",
     '    const db = testEnv.authenticatedContext("alice-uid", { orgId: "org-a" }).firestore();',
-    `    await assertFails(setDoc(doc(db, "${docPath}"), { orgId: "org-b", injected: true }));`,
+    `    await assertFails(setDoc(doc(db, ${JSON.stringify(docPath)}), { orgId: "org-b", injected: true }));`,
     "  });",
     "",
     '  it("allows the owning tenant a legitimate, tenant-preserving write", async () => {',
     "    // Positive control: an over-hardened deny-all rule would fail this, so",
     "    // the spec can't pass just by denying everything.",
     '    const db = testEnv.authenticatedContext("alice-uid", { orgId: "org-a" }).firestore();',
-    `    await assertSucceeds(setDoc(doc(db, "${docPath}"), { orgId: "org-a" }));`,
+    `    await assertSucceeds(setDoc(doc(db, ${JSON.stringify(docPath)}), { orgId: "org-a" }));`,
     "  });",
     "});",
   ].join("\n");
@@ -216,14 +216,14 @@ function lockdownSpec(finding: Finding, docPath: string): string {
     `describe("${finding.id} at ${finding.path} — catch-all must be locked", () => {`,
     '  it("denies an unauthenticated client on an arbitrary document", async () => {',
     "    const db = testEnv.unauthenticatedContext().firestore();",
-    `    await assertFails(getDoc(doc(db, "${docPath}")));`,
-    `    await assertFails(setDoc(doc(db, "${docPath}"), { probe: true }));`,
+    `    await assertFails(getDoc(doc(db, ${JSON.stringify(docPath)})));`,
+    `    await assertFails(setDoc(doc(db, ${JSON.stringify(docPath)}), { probe: true }));`,
     "  });",
     "",
     '  it("denies an ordinary signed-in user on an arbitrary document", async () => {',
     '    const db = testEnv.authenticatedContext("some-uid").firestore();',
-    `    await assertFails(getDoc(doc(db, "${docPath}")));`,
-    `    await assertFails(setDoc(doc(db, "${docPath}"), { probe: true }));`,
+    `    await assertFails(getDoc(doc(db, ${JSON.stringify(docPath)})));`,
+    `    await assertFails(setDoc(doc(db, ${JSON.stringify(docPath)}), { probe: true }));`,
     "  });",
     "});",
   ].join("\n");

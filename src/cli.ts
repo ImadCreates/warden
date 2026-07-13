@@ -9,12 +9,19 @@ import { renderSarif } from "./report/sarif.js";
 import { shouldFail } from "./report/severity.js";
 import type { Report, Severity } from "./detectors/types.js";
 
+// Read the version from package.json so `--version` can never go stale.
+// dist/cli.js sits one level below package.json in both the repo and the
+// published tarball.
+const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+  version: string;
+};
+
 const program = new Command();
 
 program
   .name("firewarden")
   .description("Scan Firebase Firestore security rules for insecure patterns.")
-  .version("0.1.0");
+  .version(pkg.version);
 
 program
   .command("scan")

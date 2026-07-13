@@ -18,7 +18,7 @@ export const openAccess: Detector = {
       if (isRecursiveWildcard(match)) continue; // RECURSIVE_WILDCARD_OPEN owns these
       for (const allow of match.allows) {
         if (!hasReadVerb(allow.verbs) || !hasWriteVerb(allow.verbs)) continue;
-        const openness = classifyOpenCondition(allow.condition);
+        const openness = classifyOpenCondition(allow.condition, rules);
         if (openness === null) continue;
 
         findings.push({

@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A real waitlist/contact-form pattern: unauthenticated create is fine
+    // as long as the incoming document shape is validated. This must NOT be
+    // flagged as missing tenancy — there is no existing data to leak.
+    match /waitlist/{entryId} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'joinedAt', 'source'])
+                    && request.resource.data.email is string
+                    && request.resource.data.email.size() < 255;
+      allow read, update, delete: if false;
+    }
+  }
+}

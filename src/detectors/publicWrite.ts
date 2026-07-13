@@ -19,7 +19,7 @@ export const publicWrite: Detector = {
       for (const allow of match.allows) {
         // Write-only allows; anything also covering reads is OPEN_ACCESS.
         if (!hasWriteVerb(allow.verbs) || hasReadVerb(allow.verbs)) continue;
-        const openness = classifyOpenCondition(allow.condition);
+        const openness = classifyOpenCondition(allow.condition, rules);
         if (openness === null) continue;
 
         findings.push({

@@ -93,7 +93,9 @@ export function parse(source: string): ParsedRules {
       cursor.next();
       cursor.expect("op", "=");
       parsed.rulesVersion = cursor.expect("string").value;
-      cursor.expect("punct", ";");
+      // Firebase tolerates a missing semicolon after the rules_version
+      // statement; seen in real-world files (asurity/finance-control-app).
+      if (cursor.is("punct", ";")) cursor.next();
     } else if (token.type === "ident" && token.value === "service") {
       cursor.next();
       cursor.expect("ident");

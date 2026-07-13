@@ -18,6 +18,22 @@ function docPathSegmentCounts(spec: string): number[] {
   );
 }
 
+// Issue #4: document paths must be escaped when interpolated into code.
+describe("generateTest — path escaping", () => {
+  it("escapes a quote in a collection name instead of emitting broken JS", () => {
+    const spec = generateTest({
+      id: "OPEN_ACCESS",
+      severity: "critical",
+      path: '/a"b/{id}',
+      line: 3,
+      message: "m",
+      verbs: ["read", "write"],
+    });
+    expect(spec).toContain('a\\"b'); // escaped
+    expect(spec).not.toContain('"a"b'); // never the raw, JS-breaking form
+  });
+});
+
 describe("generateTest (snapshot)", () => {
   it("emits an owner-flavored spec for OPEN_ACCESS on a user-keyed path", () => {
     expect(generateTest(firstFinding("open-readwrite.rules"))).toMatchSnapshot();

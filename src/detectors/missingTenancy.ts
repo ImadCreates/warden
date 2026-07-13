@@ -9,8 +9,13 @@ import {
   resolveCondition,
 } from "./shared.js";
 
-/** References that scope access to a user or tenant (or that we cannot judge). */
-const SCOPING_REFERENCES = /request\.auth\.uid|resource\.data|request\.auth\.token/;
+/**
+ * References that scope access to a user or tenant. `resource.data` (the
+ * EXISTING doc) counts; `request.resource.data` (the INCOMING write) does
+ * not — that is shape validation, not tenant scoping — so it is excluded via
+ * the same negative-lookbehind used by UNVALIDATED_WRITE.
+ */
+const SCOPING_REFERENCES = /request\.auth\.uid|(?<!request\.)resource\.data|request\.auth\.token/;
 
 export const missingTenancy: Detector = {
   id: "MISSING_TENANCY",
@@ -21,9 +26,14 @@ export const missingTenancy: Detector = {
     for (const match of rules.allMatches) {
       if (lastSegment(match)?.kind !== "variable") continue; // collection doc matches only
       for (const allow of match.allows) {
+        // create-only allows write a NEW document; they cannot read or modify
+        // another tenant's existing data, so tenancy does not apply. This also
+        // keeps unauthenticated create-with-validation (waitlist/contact forms)
+        // from being flagged once request.resource.data stops counting as scoping.
+        if (allow.verbs.every((verb) => verb === "create")) continue;
         const condition = allow.condition;
         if (condition === null) continue;
-        if (classifyOpenCondition(condition) !== null) continue; // open allows are already owned
+        if (classifyOpenCondition(condition, rules) !== null) continue; // open allows are already owned
         if (isProvablyFalse(condition)) continue; // lockdown rules deny everything
         if (AUTH_ONLY_CONDITIONS.has(condition)) continue; // AUTH_ONLY_NOT_AUTHZ owns these
 

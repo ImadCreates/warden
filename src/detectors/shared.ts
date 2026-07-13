@@ -38,10 +38,22 @@ export function hasWriteVerb(verbs: AllowVerb[]): boolean {
  */
 export type Openness = "missing" | "literal-true" | "tautology";
 
-export function classifyOpenCondition(condition: string | null): Openness | null {
+export function classifyOpenCondition(
+  condition: string | null,
+  rules?: ParsedRules,
+): Openness | null {
   if (condition === null) return "missing";
   if (condition === "true") return "literal-true";
   if (isProvablyTrue(condition)) return "tautology";
+  // Look through same-file functions: `if isOpen()` where isOpen returns a
+  // constant tautology must still count as open. Guard: if any call is opaque
+  // (no visible body), do NOT treat it as open.
+  if (rules) {
+    const resolved = resolveCondition(condition, rules);
+    if (resolved.hasUnresolvedCall) return null;
+    const inlined = inlineUserFunctions(condition, rules);
+    if (inlined !== condition && isProvablyTrue(inlined)) return "tautology";
+  }
   return null;
 }
 
@@ -152,4 +164,33 @@ export function resolveCondition(condition: string, rules: ParsedRules): Resolve
   }
 
   return { text: parts.join("\n"), hasUnresolvedCall };
+}
+
+/**
+ * Replace calls to same-file functions with their (return) bodies so the
+ * constant evaluator can see through them. Params are not substituted: a
+ * function that references any runtime state never reduces to a constant, so
+ * param values cannot change an openness verdict. Bounded iterations handle
+ * transitive calls; unresolved user calls are left in place (the caller's
+ * hasUnresolvedCall guard already rejects those).
+ */
+function inlineUserFunctions(condition: string, rules: ParsedRules): string {
+  const byName = new Map(rules.functions.map((fn) => [fn.name, fn]));
+  let expr = condition;
+  for (let i = 0; i < 10; i++) {
+    let changed = false;
+    expr = expr.replace(/(?<![.\w$])([A-Za-z_$][A-Za-z0-9_$]*)\s*\(([^()]*)\)/g, (full, name) => {
+      if (BUILTIN_CALLS.has(name)) return full;
+      const fn = byName.get(name);
+      if (!fn) return full;
+      changed = true;
+      const body = fn.body
+        .replace(/^\s*return\b\s*/, "")
+        .replace(/;\s*$/, "")
+        .trim();
+      return `(${body})`;
+    });
+    if (!changed) break;
+  }
+  return expr;
 }
