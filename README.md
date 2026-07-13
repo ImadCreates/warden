@@ -68,6 +68,15 @@ firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'
 - run: npx firewarden scan firestore.rules --min-severity high
 ```
 
+Or as a GitHub Action (validated end-to-end in this repo's CI):
+
+```yaml
+- uses: ImadCreates/firewarden@v0.1.2
+  with:
+    rules: firestore.rules
+    min-severity: high
+```
+
 Or with SARIF upload so findings annotate PRs inline:
 
 ```yaml
