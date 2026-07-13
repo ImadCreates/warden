@@ -1,0 +1,16 @@
+{
+  "name": "firewarden-emulator-tests",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "End-to-end emulator validation of firewarden's generated --write-tests specs. Isolated here so the main package keeps its lean dependency set.",
+  "scripts": {
+    "test": "firebase emulators:exec --project demo-firewarden \"node run.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0",
+    "firebase-tools": "^15.0.0",
+    "vitest": "^4.0.0"
+  }
+}

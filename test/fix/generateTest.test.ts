@@ -125,6 +125,27 @@ describe("generateTest H1 — UNVALIDATED_WRITE exercises the vulnerability", ()
   });
 });
 
+// Isolation: two findings on the SAME match path must get different project
+// ids, or their generated specs share an emulator namespace and contaminate
+// each other (a public read + public write on one collection is the classic
+// case — the write strips a field the read then expects). Regression guard for
+// the routy-old /waitlist collision found under the emulator.
+describe("generateTest — per-finding emulator isolation", () => {
+  it("gives two findings on one collection distinct project ids", () => {
+    const findings = scan(
+      "match /waitlist/{docId} {\n  allow write: if true;\n  allow read: if true;\n}",
+      { suggestions: true },
+    ).findings;
+    expect(findings.length).toBe(2);
+    const projectIds = findings.map((f) => {
+      const m = generateTest(f).match(/projectId: "([^"]+)"/);
+      return m?.[1];
+    });
+    expect(projectIds[0]).not.toBe(projectIds[1]);
+    expect(new Set(projectIds).size).toBe(2);
+  });
+});
+
 // L1: specs must import their test globals so `npx vitest run` works with no config.
 describe("generateTest L1 — explicit test-globals import", () => {
   const spec = generateTest(firstFinding("open-readwrite.rules"));

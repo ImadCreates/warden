@@ -15,7 +15,7 @@ let testEnv;
 
 beforeAll(async () => {
   testEnv = await initializeTestEnvironment({
-    projectId: "firewarden-rules-test",
+    projectId: "firewarden-l5",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });
@@ -55,7 +55,7 @@ let testEnv;
 
 beforeAll(async () => {
   testEnv = await initializeTestEnvironment({
-    projectId: "firewarden-rules-test",
+    projectId: "firewarden-l2",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });
@@ -98,7 +98,7 @@ let testEnv;
 
 beforeAll(async () => {
   testEnv = await initializeTestEnvironment({
-    projectId: "firewarden-rules-test",
+    projectId: "firewarden-l5",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });
@@ -150,7 +150,7 @@ let testEnv;
 
 beforeAll(async () => {
   testEnv = await initializeTestEnvironment({
-    projectId: "firewarden-rules-test",
+    projectId: "firewarden-l2",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });
@@ -190,7 +190,7 @@ let testEnv;
 
 beforeAll(async () => {
   testEnv = await initializeTestEnvironment({
-    projectId: "firewarden-rules-test",
+    projectId: "firewarden-l6",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });
@@ -241,7 +241,7 @@ let testEnv;
 
 beforeAll(async () => {
   testEnv = await initializeTestEnvironment({
-    projectId: "firewarden-rules-test",
+    projectId: "firewarden-l5",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
 });

@@ -1,2 +1,8 @@
 node_modules/
 dist/
+
+# Emulator integration test artifacts
+test/emulator/.work/
+test/emulator/last-run.txt
+**/firestore-debug.log
+**/firebase-debug.log

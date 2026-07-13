@@ -87,7 +87,11 @@ function header(finding: Finding): string {
     "",
     "beforeAll(async () => {",
     "  testEnv = await initializeTestEnvironment({",
-    '    projectId: "firewarden-rules-test",',
+    // Unique project id per finding so the emulator isolates each spec's data.
+    // Two findings on the same match path (e.g. a public read + public write on
+    // one collection) would otherwise share a document and contaminate each
+    // other; this keeps every generated spec independent, even run in parallel.
+    `    projectId: "firewarden-l${finding.line}",`,
     '    firestore: { rules: readFileSync("firestore.rules", "utf8") },',
     "  });",
     "});",
