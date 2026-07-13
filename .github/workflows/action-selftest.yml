@@ -1,0 +1,23 @@
+name: Action self-test
+
+# Proves action.yml actually runs as a composite GitHub Action (uses: ./)
+# end-to-end in CI. Runs it against a safe fixture (zero findings) so the
+# Action's own exit code is 0 and the job's success reflects the Action working.
+on:
+  push:
+  pull_request:
+
+jobs:
+  action-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Run firewarden via the composite action
+        uses: ./
+        with:
+          rules: fixtures/users-owner.rules
+          min-severity: high

@@ -24,6 +24,24 @@ function scopedCondition(match: MatchBlock): string {
   return "request.auth != null && resource.data.orgId == request.auth.token.orgId";
 }
 
+/**
+ * Document field names referenced via resource.data.<field> or
+ * request.resource.data.<field> in this match block's conditions. The
+ * negative lookahead skips method calls (.keys(), .diff(), .affectedKeys()).
+ * Used to seed a real hasOnly([...]) list so the UNVALIDATED_WRITE fix does
+ * not degenerate to hasOnly([]), which would silently deny every write.
+ */
+function observedFields(match: MatchBlock): string[] {
+  const fields = new Set<string>();
+  for (const allow of match.allows) {
+    if (!allow.condition) continue;
+    for (const m of allow.condition.matchAll(/resource\.data\.([A-Za-z_$][A-Za-z0-9_$]*)(?!\s*\()/g)) {
+      fields.add(m[1]);
+    }
+  }
+  return [...fields];
+}
+
 /** Hardened-rule text for a finding. Always review before shipping. */
 export function suggestRule(finding: Finding, match: MatchBlock): string {
   switch (finding.id) {
@@ -44,14 +62,21 @@ export function suggestRule(finding: Finding, match: MatchBlock): string {
       return `${COMMENT}\nallow read, write: if ${scopedCondition(match)};`;
     case "MISSING_TENANCY":
       return `${COMMENT}\nallow read, write: if request.auth != null && resource.data.orgId == request.auth.token.orgId;`;
-    case "UNVALIDATED_WRITE":
+    case "UNVALIDATED_WRITE": {
+      const fields = observedFields(match);
+      // Emit the fields actually referenced in the rules; the developer
+      // reviews and adds any the rules never mentioned.
+      const fieldList = fields.length
+        ? `[${fields.map((f) => `'${f}'`).join(", ")}] /* review: add any fields the rules don't reference */`
+        : "[/* TODO: list your document fields */]";
       return [
         COMMENT,
         "allow update: if request.auth != null",
         "  && resource.data.orgId == request.auth.token.orgId",
         "  && request.resource.data.orgId == resource.data.orgId",
-        "  && request.resource.data.keys().hasOnly([/* TODO: list your document fields */]);",
+        `  && request.resource.data.keys().hasOnly(${fieldList});`,
       ].join("\n");
+    }
     default:
       return `${COMMENT}\nallow read, write: if false; // tighten before re-enabling`;
   }

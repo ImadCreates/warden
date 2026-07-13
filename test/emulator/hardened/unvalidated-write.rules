@@ -6,7 +6,7 @@ service cloud.firestore {
       allow update: if request.auth != null
         && resource.data.orgId == request.auth.token.orgId
         && request.resource.data.orgId == resource.data.orgId
-        && request.resource.data.keys().hasOnly(['orgId', 'amount', 'status']);
+        && request.resource.data.keys().hasOnly(['orgId']);
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "firewarden",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scan Firebase Firestore security rules for insecure patterns, then generate the hardened rule and the test that proves the fix.",
   "license": "MIT",
   "author": "Imaduddin Ahmed",

@@ -20,7 +20,7 @@ exports[`suggestRule (snapshot) > suggests a validation scaffold for UNVALIDATED
 allow update: if request.auth != null
   && resource.data.orgId == request.auth.token.orgId
   && request.resource.data.orgId == resource.data.orgId
-  && request.resource.data.keys().hasOnly([/* TODO: list your document fields */]);",
+  && request.resource.data.keys().hasOnly(['orgId'] /* review: add any fields the rules don't reference */);",
 ]
 `;
 

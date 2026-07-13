@@ -6,7 +6,7 @@ exports[`generateTest (snapshot) > emits a lockdown spec for RECURSIVE_WILDCARD_
 //   npm i -D @firebase/rules-unit-testing firebase vitest
 //   firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'
 // It FAILS against the vulnerable rule and PASSES once the rule is hardened.
-import { describe, it, beforeAll, afterAll } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll } from "vitest";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -46,7 +46,7 @@ exports[`generateTest (snapshot) > emits a read-only spec for AUTH_ONLY_NOT_AUTH
 //   npm i -D @firebase/rules-unit-testing firebase vitest
 //   firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'
 // It FAILS against the vulnerable rule and PASSES once the rule is hardened.
-import { describe, it, beforeAll, afterAll } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll } from "vitest";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -89,7 +89,7 @@ exports[`generateTest (snapshot) > emits a tenant-flavored spec for MISSING_TENA
 //   npm i -D @firebase/rules-unit-testing firebase vitest
 //   firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'
 // It FAILS against the vulnerable rule and PASSES once the rule is hardened.
-import { describe, it, beforeAll, afterAll } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll } from "vitest";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -141,7 +141,7 @@ exports[`generateTest (snapshot) > emits a valid-path spec for RECURSIVE_WILDCAR
 //   npm i -D @firebase/rules-unit-testing firebase vitest
 //   firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'
 // It FAILS against the vulnerable rule and PASSES once the rule is hardened.
-import { describe, it, beforeAll, afterAll } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll } from "vitest";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -181,7 +181,7 @@ exports[`generateTest (snapshot) > emits a vulnerability-exercising spec for UNV
 //   npm i -D @firebase/rules-unit-testing firebase vitest
 //   firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'
 // It FAILS against the vulnerable rule and PASSES once the rule is hardened.
-import { describe, it, beforeAll, afterAll } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll } from "vitest";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { doc, getDoc, setDoc } from "firebase/firestore";
@@ -200,7 +200,8 @@ afterAll(async () => {
 });
 
 describe("UNVALIDATED_WRITE at /invoices/{invoiceId}", () => {
-  beforeAll(async () => {
+  // Reseed before each test so a write in one test can't affect another.
+  beforeEach(async () => {
     await testEnv.withSecurityRulesDisabled(async (context) => {
       await setDoc(doc(context.firestore(), "invoices/invoiceId-1"), { orgId: "org-a" });
     });
@@ -222,6 +223,13 @@ describe("UNVALIDATED_WRITE at /invoices/{invoiceId}", () => {
     const db = testEnv.authenticatedContext("alice-uid", { orgId: "org-a" }).firestore();
     await assertFails(setDoc(doc(db, "invoices/invoiceId-1"), { orgId: "org-b", injected: true }));
   });
+
+  it("allows the owning tenant a legitimate, tenant-preserving write", async () => {
+    // Positive control: an over-hardened deny-all rule would fail this, so
+    // the spec can't pass just by denying everything.
+    const db = testEnv.authenticatedContext("alice-uid", { orgId: "org-a" }).firestore();
+    await assertSucceeds(setDoc(doc(db, "invoices/invoiceId-1"), { orgId: "org-a" }));
+  });
 });
 "
 `;
@@ -232,7 +240,7 @@ exports[`generateTest (snapshot) > emits an owner-flavored spec for OPEN_ACCESS 
 //   npm i -D @firebase/rules-unit-testing firebase vitest
 //   firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'
 // It FAILS against the vulnerable rule and PASSES once the rule is hardened.
-import { describe, it, beforeAll, afterAll } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll } from "vitest";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
 import { doc, getDoc, setDoc } from "firebase/firestore";

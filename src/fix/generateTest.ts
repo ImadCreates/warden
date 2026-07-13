@@ -78,7 +78,7 @@ function header(finding: Finding): string {
     "//   npm i -D @firebase/rules-unit-testing firebase vitest",
     "//   firebase emulators:exec --only firestore 'npx vitest run firewarden-tests'",
     "// It FAILS against the vulnerable rule and PASSES once the rule is hardened.",
-    'import { describe, it, beforeAll, afterAll } from "vitest";',
+    'import { describe, it, beforeAll, beforeEach, afterAll } from "vitest";',
     'import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";',
     'import { readFileSync } from "node:fs";',
     'import { doc, getDoc, setDoc } from "firebase/firestore";',
@@ -177,7 +177,8 @@ function tenantSpec(finding: Finding, docPath: string): string {
 function unvalidatedWriteSpec(finding: Finding, docPath: string): string {
   return [
     `describe("${finding.id} at ${finding.path}", () => {`,
-    "  beforeAll(async () => {",
+    "  // Reseed before each test so a write in one test can't affect another.",
+    "  beforeEach(async () => {",
     "    await testEnv.withSecurityRulesDisabled(async (context) => {",
     `      await setDoc(doc(context.firestore(), "${docPath}"), { orgId: "org-a" });`,
     "    });",
@@ -198,6 +199,13 @@ function unvalidatedWriteSpec(finding: Finding, docPath: string): string {
     "    // the hardened rule must deny it. Fail-red before the fix, green after.",
     '    const db = testEnv.authenticatedContext("alice-uid", { orgId: "org-a" }).firestore();',
     `    await assertFails(setDoc(doc(db, "${docPath}"), { orgId: "org-b", injected: true }));`,
+    "  });",
+    "",
+    '  it("allows the owning tenant a legitimate, tenant-preserving write", async () => {',
+    "    // Positive control: an over-hardened deny-all rule would fail this, so",
+    "    // the spec can't pass just by denying everything.",
+    '    const db = testEnv.authenticatedContext("alice-uid", { orgId: "org-a" }).firestore();',
+    `    await assertSucceeds(setDoc(doc(db, "${docPath}"), { orgId: "org-a" }));`,
     "  });",
     "});",
   ].join("\n");
